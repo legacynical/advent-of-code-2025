@@ -2,12 +2,16 @@ package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
 	"os"
 )
 
 func main() {
-	file, err := os.Open("input.txt")
+	inputFile := flag.String("i", "input.txt", "target input file")
+	flag.Parse()
+
+	file, err := os.Open(*inputFile)
 	if err != nil {
 		panic(err)
 	}
@@ -19,3 +23,4 @@ func main() {
 		fmt.Println(line)
 	}
 }
+
