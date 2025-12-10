@@ -61,6 +61,9 @@ func main() {
 	p2 := 0
 	dial := 50
 	
+	fmt.Println("start from dial:", dial)
+	
+
 	scanner := bufio.NewScanner(file)
 	for scanner.Scan() {
 		line := scanner.Text()
@@ -68,40 +71,30 @@ func main() {
 		revs := num/100 // int truncation
 		ticks := (num % 100)
 		p2 += revs
-		
-		fmt.Println(line)
-		fmt.Println("from dial:", dial)
-
+		start_dial := dial
 
 		if string(line[0]) == "L" { // left rotation towards 0 ex. L68, L168, L268
-			switch {
-				case dial < ticks: // will cross 0
+			dial -= ticks
+			if dial < 0 {
+				if start_dial != 0 {
 					p2++
-					fmt.Println("crossed +1")
-					dial += (100 - ticks)
-				case dial == ticks: // will land on 0
-					p2++
-					fmt.Println("landed +1")
-					dial = 0
-				case dial > ticks: // will not cross 0
-					dial -= ticks
-			} 
-
-		} else { // right rotation towards 99 ex. R92
-			switch {
-				case (100 - dial) < ticks: // will cross 0 
-					p2++
-					fmt.Println("crossed +1")
-					dial -= (100 - ticks)
-				case (100 - dial) == ticks: // will land on 0
-					p2++
-					dial = 0
-					fmt.Println("landed +1")
-				case (100 - dial) > ticks: // will not cross 0
-					dial += ticks
-			} 
+				}
+				dial += 100
+			} else if dial == 0 { // edge case for tick landing on 0
+				p2++
+			}
+		} else { // right rotation towards 100 (0)
+			dial += ticks
+			if dial > 100 && start_dial != 0 {
+				p2++
+				dial -= 100
+			} else if dial == 100 {
+				p2++
+				dial = 0
+			}
 		}
-		fmt.Println("to dial:", dial)
+
+		fmt.Println(line, "-> ", dial, "[", revs, ticks, p2, "]")
 	}
 	
 	fmt.Println("answer: " , p2)
